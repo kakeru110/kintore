@@ -119,7 +119,9 @@
   const weightLabel = document.getElementById("weight-label");
   const repsLabel = document.getElementById("reps-label");
   const noExerciseHint = document.getElementById("no-exercise-hint");
+  const lastSetInfo = document.getElementById("last-set-info");
   const addRecordBtn = document.getElementById("add-record-btn");
+  const repeatLastSetBtn = document.getElementById("repeat-last-set-btn");
   const weightInput = document.getElementById("weight");
   const repsInput = document.getElementById("reps");
   const memoInput = document.getElementById("memo");
@@ -127,6 +129,8 @@
   const historyRange = document.getElementById("history-range");
   const historySearch = document.getElementById("history-search");
   const exportCsvBtn = document.getElementById("export-csv-btn");
+  const balanceRange = document.getElementById("balance-range");
+  const chartBalanceSvg = document.getElementById("chart-balance");
   const chartExercise = document.getElementById("chart-exercise");
   const chartRange = document.getElementById("chart-range");
   const historyList = document.getElementById("history-list");
@@ -196,10 +200,21 @@
     setSyncStatus("GitHub同期: 無効（この端末内にのみ保存されます）");
   });
 
+  // 記録1件を追加する共通処理(フォーム送信・「もう1セット追加」ボタンの両方で使う)。
+  function addRecordFromFields(fields) {
+    const record = Object.assign(
+      { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random() },
+      fields
+    );
+    records.push(record);
+    saveRecords();
+    pushToGithub({ type: "add", record });
+    return record;
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    const record = {
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+    const fields = {
       date: dateInput.value,
       exercise: exerciseInput.value,
       weight: parseFloat(weightInput.value),
@@ -207,18 +222,58 @@
       sets: 1,
       memo: memoInput.value.trim(),
     };
-    if (!record.date || !record.exercise || isNaN(record.weight) || isNaN(record.reps)) {
+    if (!fields.date || !fields.exercise || isNaN(fields.weight) || isNaN(fields.reps)) {
       return;
     }
-    records.push(record);
-    saveRecords();
-    pushToGithub({ type: "add", record });
+    const record = addRecordFromFields(fields);
 
     const keepExercise = record.exercise;
     form.reset();
     dateInput.value = record.date;
 
     renderAll({ selectExerciseForChart: record.exercise, keepFormExercise: keepExercise });
+  });
+
+  // 同じ種目を同じ重量・回数で連続して行うことが多いため、直前の記録と同じ
+  // 内容でワンタップで次のセットを追加できるようにする。
+  function findLastRecordForExercise(name) {
+    if (!name) return null;
+    const matches = records.filter((r) => r.exercise === name);
+    if (!matches.length) return null;
+    const maxDate = matches.reduce((m, r) => (r.date > m ? r.date : m), matches[0].date);
+    const sameDay = matches.filter((r) => r.date === maxDate);
+    return sameDay[sameDay.length - 1];
+  }
+
+  function updateExerciseContextInfo() {
+    const name = exerciseInput.value;
+    const last = findLastRecordForExercise(name);
+    if (last) {
+      lastSetInfo.hidden = false;
+      lastSetInfo.textContent = `前回(${formatShortDate(last.date)}): ${setLabel(last)}`;
+      repeatLastSetBtn.hidden = false;
+      repeatLastSetBtn.textContent = `同じ内容でもう1セット追加 (${setLabel(last)})`;
+    } else {
+      lastSetInfo.hidden = true;
+      repeatLastSetBtn.hidden = true;
+    }
+  }
+
+  exerciseInput.addEventListener("change", updateExerciseContextInfo);
+
+  repeatLastSetBtn.addEventListener("click", function () {
+    const name = exerciseInput.value;
+    const last = findLastRecordForExercise(name);
+    if (!last) return;
+    const record = addRecordFromFields({
+      date: dateInput.value || todayISO(),
+      exercise: name,
+      weight: last.weight,
+      reps: last.reps,
+      sets: 1,
+      memo: "",
+    });
+    renderAll({ selectExerciseForChart: record.exercise, keepFormExercise: name });
   });
 
   function handleDayCardDeleteClick(e) {
@@ -640,6 +695,7 @@
     renderTodaySection();
     renderHistory();
     renderChart();
+    renderBalance();
   }
 
   function renderExerciseOptions(opts) {
@@ -657,6 +713,7 @@
     exerciseInput.innerHTML = placeholder + renderGroupedOptionsHtml(allNames);
     exerciseInput.value = allNames.includes(prevFormValue) ? prevFormValue : "";
     updateWeightRepsLabels();
+    updateExerciseContextInfo();
 
     const usedNames = getUsedExerciseNames();
 
@@ -1258,6 +1315,57 @@
       </g>
     `;
   }
+
+  // 部位ごとの合計ボリュームを「直近N日」で集計する。選択できなかった種目を
+  // 個別のバラバラのバーにしてしまうと一覧性が無くなるので、記録一覧のセレクト
+  // グループ分けと同じ「その他」共有バケットにまとめる(2週間平均のグラフとは
+  // 違う挙動)。
+  function computeBalanceData(days) {
+    const latestDate = records.reduce((m, r) => (r.date > m ? r.date : m), records[0] ? records[0].date : todayISO());
+    const cutoff = addDays(latestDate, -(days - 1));
+    const totals = new Map();
+    records.forEach((r) => {
+      if (r.date < cutoff) return;
+      const found = MuscleSync.categoryForName(r.exercise, categories);
+      const key = found ? found.key : "other";
+      totals.set(key, (totals.get(key) || 0) + r.weight * r.reps * r.sets);
+    });
+    return SELECT_GROUP_ORDER.map((key) => ({ key, label: SELECT_GROUP_LABELS[key], volume: totals.get(key) || 0 }));
+  }
+
+  // 横棒グラフ。部位ラベルが短い日本語数文字なので、縦軸ラベル用の通常の
+  // マージンではなく左に専用の余白を取り、値は棒の右側に数字で添える。
+  function renderBalancePanel() {
+    const days = parseInt(balanceRange.value, 10);
+    const data = computeBalanceData(days);
+    const rowH = 30;
+    const labelW = 46;
+    const valueW = 56;
+    const plotW = CHART_WIDTH - labelW - valueW;
+    const maxV = Math.max(...data.map((d) => d.volume), 1);
+    const height = data.length * rowH + 10;
+
+    const rows = data
+      .map((d, i) => {
+        const y = i * rowH + 5;
+        const barW = Math.max(0, (d.volume / maxV) * plotW);
+        return `
+          <text x="0" y="${y + 13}" class="balance-label">${escapeHtml(d.label)}</text>
+          <rect x="${labelW}" y="${y}" width="${barW.toFixed(1)}" height="18" rx="2" class="volume-bar"></rect>
+          <text x="${labelW + plotW + 8}" y="${y + 13}" class="balance-value">${Math.round(d.volume)}</text>
+        `;
+      })
+      .join("");
+
+    chartBalanceSvg.setAttribute("viewBox", `0 0 ${CHART_WIDTH} ${height}`);
+    chartBalanceSvg.innerHTML = `<g>${rows}</g>`;
+  }
+
+  function renderBalance() {
+    renderBalancePanel();
+  }
+
+  balanceRange.addEventListener("change", renderBalancePanel);
 
   function showSetTooltip(e) {
     const mark = e.currentTarget;

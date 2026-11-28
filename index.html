@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <header class="app-header">
@@ -51,6 +51,7 @@
         <p id="no-exercise-hint" class="import-help" hidden>
           まだ種目が登録されていません。<a href="exercises.html">種目の管理ページ</a>で先に種目を追加してください。
         </p>
+        <p id="last-set-info" class="import-help" hidden></p>
       </div>
       <div class="field-row inline">
         <div>
@@ -71,6 +72,7 @@
         <input type="text" id="memo" placeholder="フォームの気づきなど">
       </div>
       <button type="submit" id="add-record-btn" class="btn-primary">追加する</button>
+      <button type="button" id="repeat-last-set-btn" class="btn-primary btn-secondary" hidden></button>
     </form>
   </section>
 
@@ -116,6 +118,22 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="card" aria-labelledby="balance-heading">
+    <h2 id="balance-heading">部位別バランス</h2>
+    <div class="chart-controls">
+      <div class="chart-control-item">
+        <label for="balance-range">期間</label>
+        <select id="balance-range">
+          <option value="7" selected>直近7日間</option>
+          <option value="14">直近14日間</option>
+          <option value="30">直近30日間</option>
+        </select>
+      </div>
+    </div>
+    <p class="chart-panel-hint">部位ごとの合計ボリューム。0の部位はその期間やれていません</p>
+    <svg id="chart-balance" viewBox="0 0 640 230" role="img" aria-label="部位別ボリュームバランス"></svg>
   </section>
 
   <section class="card" aria-labelledby="history-heading">
@@ -196,7 +214,7 @@
   <p>データはこの端末のブラウザ内に保存されます（サーバー送信なし）</p>
 </footer>
 
-<script src="sync.js?v=38"></script>
-<script src="app.js?v=38"></script>
+<script src="sync.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
