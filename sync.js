@@ -52,10 +52,25 @@ window.MuscleSync = (function () {
     return { exists: true, sha: body.sha, data: JSON.parse(base64ToUtf8(body.content)) };
   }
 
-  async function putFile(token, path, data, sha, message) {
+  // putTextFileの競合リトライでは最新のshaだけ分かればよく、CSVのような
+  // 非JSONファイルはgetFileのJSON.parseでエラーになってしまうため分けている。
+  async function getFileSha(token, path) {
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}?ref=${GITHUB_BRANCH}`;
+    const res = await fetch(url, { headers: headers(token) });
+    if (res.status === 404) {
+      return { exists: false, sha: null };
+    }
+    if (!res.ok) {
+      throw new Error(`取得エラー (${res.status})`);
+    }
+    const body = await res.json();
+    return { exists: true, sha: body.sha };
+  }
+
+  async function putContent(token, path, base64Content, sha, message) {
     const body = {
       message: message || "Update data",
-      content: utf8ToBase64(JSON.stringify(data, null, 2)),
+      content: base64Content,
       branch: GITHUB_BRANCH,
     };
     if (sha) body.sha = sha;
@@ -74,6 +89,16 @@ window.MuscleSync = (function () {
     }
     const respBody = await res.json();
     return respBody.content.sha;
+  }
+
+  async function putFile(token, path, data, sha, message) {
+    return putContent(token, path, utf8ToBase64(JSON.stringify(data, null, 2)), sha, message);
+  }
+
+  // CSVなど、JSONとして保存したくない生のテキストファイル用(putFileはJSON.stringifyで
+  // 包んでしまうため、CSVを保存するとただの文字列リテラルになって人が読めなくなる)。
+  async function putTextFile(token, path, text, sha, message) {
+    return putContent(token, path, utf8ToBase64(text), sha, message);
   }
 
   // 「ランジ」は「ラン」を含むため、後ろに「ジ」が続く場合だけ除外する
@@ -214,7 +239,9 @@ window.MuscleSync = (function () {
     setToken,
     nowTime,
     getFile,
+    getFileSha,
     putFile,
+    putTextFile,
     isCardioExercise,
     compareExerciseNames,
     muscleGroupForExercise,
