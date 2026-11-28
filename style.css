@@ -824,6 +824,25 @@ select:disabled {
   font-family: var(--font-mono);
 }
 
+.balance-label {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.balance-value {
+  fill: var(--text-secondary);
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+#chart-balance {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin-top: 4px;
+}
+
 .chart-gridline {
   stroke: var(--gridline);
   stroke-width: 1;
