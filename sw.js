@@ -1,14 +1,14 @@
 // アプリシェル(HTML/CSS/JS)をキャッシュし、ホーム画面追加時にオフラインでも開けるようにする。
 // GitHub APIやGoogle Fontsなど外部オリジンへのリクエストはキャッシュせず、常にネットワークへ流す。
-const CACHE_NAME = "signal-shell-v40";
+const CACHE_NAME = "signal-shell-v41";
 const APP_SHELL = [
   "./",
   "index.html",
   "exercises.html",
-  "style.css?v=40",
-  "sync.js?v=40",
-  "app.js?v=40",
-  "exercises.js?v=40",
+  "style.css?v=41",
+  "sync.js?v=41",
+  "app.js?v=41",
+  "exercises.js?v=41",
   "manifest.json",
   "favicon.svg",
 ];
