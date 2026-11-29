@@ -515,25 +515,39 @@
   // (Googleドライブ等に自動連携する仕組みが無いので、代わりに既存のGitHub
   // 連携に乗せて「いつの間にか保存されている」バックアップを実現する)。
   // あくまで補助的なスナップショットなので、衝突時は最新内容で上書きするだけでよい。
-  async function pushRecordsCsv() {
+  // 短時間に連続で記録を追加すると、このバックアップ処理が複数同時に走って
+  // SHAの競合(409)で失敗することがあったため、必ず直列に実行されるようにし、
+  // 衝突時も最新のSHAを取りながら数回までリトライするようにした。
+  let csvPushChain = Promise.resolve();
+
+  function pushRecordsCsv() {
+    csvPushChain = csvPushChain.then(pushRecordsCsvOnce, pushRecordsCsvOnce);
+    return csvPushChain;
+  }
+
+  async function pushRecordsCsvOnce() {
     const token = MuscleSync.getToken();
     if (!token) return;
-    try {
-      const sha = await MuscleSync.putTextFile(token, RECORDS_CSV_PATH, buildRecordsCsv(), recordsCsvSha, "Update records.csv backup");
-      recordsCsvSha = sha;
-    } catch (err) {
-      if (err.conflict) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const sha = await MuscleSync.putTextFile(token, RECORDS_CSV_PATH, buildRecordsCsv(), recordsCsvSha, "Update records.csv backup");
+        recordsCsvSha = sha;
+        return;
+      } catch (err) {
+        if (!err.conflict) {
+          console.error("records.csv backup failed", err);
+          return;
+        }
         try {
           const result = await MuscleSync.getFileSha(token, RECORDS_CSV_PATH);
-          const sha2 = await MuscleSync.putTextFile(token, RECORDS_CSV_PATH, buildRecordsCsv(), result.sha, "Update records.csv backup");
-          recordsCsvSha = sha2;
+          recordsCsvSha = result.sha;
         } catch (err2) {
           console.error("records.csv backup failed", err2);
+          return;
         }
-      } else {
-        console.error("records.csv backup failed", err);
       }
     }
+    console.error("records.csv backup failed after retries");
   }
 
   async function syncExercisesFromGithub() {
