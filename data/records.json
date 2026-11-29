@@ -3778,5 +3778,113 @@
     "reps": 10,
     "sets": 1,
     "memo": ""
+  },
+  {
+    "id": "38cd1938-55f9-484a-b282-5569a0f3ea88",
+    "date": "2026-11-29",
+    "exercise": "アームカール",
+    "weight": 10,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "ceb14b90-4a9e-4ba4-976f-ebf089d264d2",
+    "date": "2026-11-29",
+    "exercise": "アームカール",
+    "weight": 10,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "04208ee0-9181-4466-96e3-991f3fa87f92",
+    "date": "2026-11-29",
+    "exercise": "アームカール",
+    "weight": 10,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "d1f60be9-4c30-44bb-a177-fab0941b4ffd",
+    "date": "2026-11-28",
+    "exercise": "バイク",
+    "weight": 5,
+    "reps": 15,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "9af0b0ca-733a-4e78-96e5-d182fc86c292",
+    "date": "2026-11-28",
+    "exercise": "スミスベンチプレス",
+    "weight": 60,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "e9fb9374-d5e7-4556-9786-ac7407f3ed4b",
+    "date": "2026-11-28",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "5183d3f4-eaa5-4aa7-bc60-33a75c05f1eb",
+    "date": "2026-11-28",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "66b6e980-eeaf-4bf8-958b-74ed6c3de159",
+    "date": "2026-11-28",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "dec81689-2be2-4092-85e0-f8d9779c2297",
+    "date": "2026-11-28",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 6,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "c4daf2ab-e9c6-47f6-808a-acf068aec645",
+    "date": "2026-11-28",
+    "exercise": "スミスハーフデッド",
+    "weight": 50,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "b6f99b8f-5dae-4d0d-ad7d-631ccf92bf89",
+    "date": "2026-11-28",
+    "exercise": "スミスハーフデッド",
+    "weight": 50,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "f885aae6-b903-4967-8018-ae9b44affda2",
+    "date": "2026-11-28",
+    "exercise": "スミスハーフデッド",
+    "weight": 50,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
   }
 ]
