@@ -368,6 +368,7 @@
     const isCardio = MuscleSync.isCardioExercise(exerciseInput.value);
     weightLabel.textContent = isCardio ? "強度" : "重量 (kg)";
     repsLabel.textContent = isCardio ? "時間 (分)" : "回数";
+    weightInput.step = isCardio ? "0.1" : "0.5";
   }
   exerciseInput.addEventListener("change", updateWeightRepsLabels);
   chartRange.addEventListener("change", renderChart);
@@ -747,7 +748,10 @@
   }
 
   function setLabel(r) {
-    return `${r.weight}kg×${r.reps}回${r.sets > 1 ? `×${r.sets}set` : ""}`;
+    const isCardio = MuscleSync.isCardioExercise(r.exercise);
+    const main = isCardio ? `強度${r.weight}` : `${r.weight}kg`;
+    const sub = isCardio ? `${r.reps}分` : `${r.reps}回`;
+    return `${main}×${sub}${r.sets > 1 ? `×${r.sets}set` : ""}`;
   }
 
   // 1日分の記録を day-card の HTML に組み立てる(本日の記録欄・記録一覧の両方で使う共通処理)。
@@ -1389,9 +1393,10 @@
     const s = p && p.sets[setIndex];
     if (!s) return;
 
+    const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">${s.weight}kg × ${s.reps}回（${setIndex + 1}/${p.totalSets}セット目）</div>
+      <div class="tooltip-row">${isCardio ? `強度${s.weight} × ${s.reps}分` : `${s.weight}kg × ${s.reps}回`}（${setIndex + 1}/${p.totalSets}セット目）</div>
       <div class="tooltip-detail">この日: ${escapeHtml(p.segments.join(", "))}</div>
     `;
   }
@@ -1402,9 +1407,10 @@
     const p = currentChartPoints[dateIndex];
     if (!p) return;
 
+    const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">ボリューム: ${Math.round(p.volume)}kg／${p.totalSets}セット</div>
+      <div class="tooltip-row">ボリューム: ${Math.round(p.volume)}${isCardio ? "" : "kg"}／${p.totalSets}セット</div>
       <div class="tooltip-detail">${escapeHtml(p.segments.join(", "))}</div>
     `;
   }
@@ -1417,9 +1423,10 @@
     const p = avgPoints[dateIndex];
     if (!p) return;
 
+    const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">14日移動平均: ${Math.round(p.avg)}kg</div>
+      <div class="tooltip-row">14日移動平均: ${Math.round(p.avg)}${isCardio ? "" : "kg"}</div>
       <div class="tooltip-detail">直近${p.windowCount}回の記録の平均</div>
     `;
   }
