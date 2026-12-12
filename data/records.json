@@ -3886,5 +3886,212 @@
     "reps": 8,
     "sets": 1,
     "memo": ""
+  },
+  {
+    "id": "fcb246e8-dab5-438f-96be-53b5af43e1d8",
+    "date": "2026-11-29",
+    "exercise": "アームカール",
+    "weight": 10,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "bd1c6bcb-79b2-48f7-a4d6-347bad4a03b0",
+    "date": "2026-12-05",
+    "exercise": "バイク",
+    "weight": 6,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "1b6d6a80-218e-4728-96e8-ece88f484771",
+    "date": "2026-12-05",
+    "exercise": "スミスベンチプレス",
+    "weight": 60,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "986a70a3-62a6-4eab-a8ed-289413e649d1",
+    "date": "2026-12-05",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "c9ecf096-cd72-4e81-966b-728f6e1bef90",
+    "date": "2026-12-05",
+    "exercise": "スミスベンチプレス",
+    "weight": 67.5,
+    "reps": 5,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "b4fb1ec5-e900-41e6-9a92-418dfeec3d68",
+    "date": "2026-12-05",
+    "exercise": "スミスベンチプレス",
+    "weight": 62.5,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "8ec3f1e8-0da5-48fa-ace8-3f8ce8001530",
+    "date": "2026-12-05",
+    "exercise": "スミスベンチプレス",
+    "weight": 62.5,
+    "reps": 4,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "4c71b281-a178-4afc-8413-be5196f2db94",
+    "date": "2026-12-05",
+    "exercise": "ベントオーバーロー",
+    "weight": 50,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "2cad9b0f-8e01-4253-ad3a-d02fc22e2c01",
+    "date": "2026-12-05",
+    "exercise": "ベントオーバーロー",
+    "weight": 52.5,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "4a3067ad-859a-4791-8cb5-c2b2818b2755",
+    "date": "2026-12-05",
+    "exercise": "ベントオーバーロー",
+    "weight": 52.5,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "a4438470-6a88-4bfd-821e-28d110a62203",
+    "date": "2026-12-05",
+    "exercise": "インクラインアームカール",
+    "weight": 7,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "bc3fec16-842c-4206-a8eb-752ec9fadacb",
+    "date": "2026-12-12",
+    "exercise": "ラン",
+    "weight": 9,
+    "reps": 3,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "30e028f6-394d-48f5-9d5a-4a5eabf36937",
+    "date": "2026-12-12",
+    "exercise": "スミスベンチプレス",
+    "weight": 50,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "e524189d-3bba-430c-8f07-c5192f21a217",
+    "date": "2026-12-12",
+    "exercise": "スミスベンチプレス",
+    "weight": 60,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "2883a84a-c854-4ccd-9fc7-0b4b11370836",
+    "date": "2026-12-12",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "d1338dc8-411f-4ac0-a684-8dcbd18a0d7b",
+    "date": "2026-12-12",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 8,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "dc0f27c3-2ee8-4ff3-8413-d134aaa8a54d",
+    "date": "2026-12-12",
+    "exercise": "スクワット",
+    "weight": 1,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "9e8ddada-c31f-4098-bbd2-87b862c8408a",
+    "date": "2026-12-12",
+    "exercise": "スクワット",
+    "weight": 1,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "7435114b-8768-4771-bfb1-38637def7267",
+    "date": "2026-12-12",
+    "exercise": "スミスベンチプレス",
+    "weight": 65,
+    "reps": 5,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "edd77e4f-e2c4-45e3-837a-a774dfafc704",
+    "date": "2026-12-12",
+    "exercise": "インクラインアームカール",
+    "weight": 7,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "37487afe-5300-440c-a2d0-88a673a06268",
+    "date": "2026-12-12",
+    "exercise": "インクラインアームカール",
+    "weight": 7,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "ead9193e-883a-49ad-9bbb-4e06486013a1",
+    "date": "2026-12-12",
+    "exercise": "インクラインアームカール",
+    "weight": 7,
+    "reps": 11,
+    "sets": 1,
+    "memo": ""
+  },
+  {
+    "id": "92bad656-4a69-46f3-b0c5-6a888f2a49a3",
+    "date": "2026-12-12",
+    "exercise": "スクワット",
+    "weight": 1,
+    "reps": 10,
+    "sets": 1,
+    "memo": ""
   }
 ]
