@@ -101,12 +101,20 @@ window.MuscleSync = (function () {
     return putContent(token, path, utf8ToBase64(text), sha, message);
   }
 
-  // 「ランジ」は「ラン」を含むため、後ろに「ジ」が続く場合だけ除外する
-  // (そうしないと脚種目のランジが有酸素に誤分類されてしまう)。
-  const CARDIO_PATTERN = /バイク|ジャンプ|ラン(?!ジ)|エアロ|有酸素/;
+  // 「ランジ」「プランク」は「ラン」を含むため、前後に「プ」「ジ」が続く場合は
+  // 除外する(そうしないと脚種目のランジ・体幹種目のプランクが有酸素に
+  // 誤分類されてしまう)。
+  const CARDIO_PATTERN = /バイク|ジャンプ|(?<!プ)ラン(?!ジ)|エアロ|有酸素/;
 
   function isCardioExercise(name) {
     return CARDIO_PATTERN.test(name);
+  }
+
+  // プランクのように「回数」ではなく静止時間(秒)で記録する種目。
+  const HOLD_PATTERN = /プランク/;
+
+  function isHoldExercise(name) {
+    return HOLD_PATTERN.test(name);
   }
 
   // 種目名の並び順: 有酸素系(バイク・ジャンプなど)は種類が違うので、
@@ -126,6 +134,7 @@ window.MuscleSync = (function () {
   // 種目名で、より具体的な部位の語を優先するため。
   const MUSCLE_GROUPS = [
     { key: "cardio", label: "有酸素", test: isCardioExercise },
+    { key: "core", label: "体幹", test: isHoldExercise },
     { key: "shoulder", label: "肩", test: (n) => /ミリタリー|ショルダー|リバースフライ|サイドレイズ|リアレイズ/.test(n) },
     { key: "chest", label: "胸", test: (n) => /ベンチ|チェストプレス|フライ/.test(n) },
     { key: "back", label: "背中", test: (n) => /ロー|ラットプル|プルダウン|デッド|懸垂/.test(n) },
@@ -139,8 +148,8 @@ window.MuscleSync = (function () {
 
   // 部位キーと表示ラベルの対応。種目追加時の手動選択・セレクトのグループ分け・
   // 2週間平均の部位バッジ表示など、部位を扱う箇所すべてでこれを共通に使う。
-  const CATEGORY_ORDER = ["chest", "back", "shoulder", "arm", "leg", "cardio", "other"];
-  const CATEGORY_LABELS = { chest: "胸", back: "背中", shoulder: "肩", arm: "腕", leg: "脚", cardio: "有酸素", other: "その他" };
+  const CATEGORY_ORDER = ["chest", "back", "shoulder", "arm", "leg", "core", "cardio", "other"];
+  const CATEGORY_LABELS = { chest: "胸", back: "背中", shoulder: "肩", arm: "腕", leg: "脚", core: "体幹", cardio: "有酸素", other: "その他" };
 
   // 種目追加時に手動で選んだ部位(idベースではなく「種目名→部位キー」の
   // 対応表)を優先し、無ければ名前からの自動推測にフォールバックする。
@@ -243,6 +252,7 @@ window.MuscleSync = (function () {
     putFile,
     putTextFile,
     isCardioExercise,
+    isHoldExercise,
     compareExerciseNames,
     muscleGroupForExercise,
     categoryForName,
