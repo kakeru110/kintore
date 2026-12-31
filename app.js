@@ -30,8 +30,8 @@
   // 種目選択セレクトを部位ごとにグルーピングする表示順。分類できない種目は
   // (2週間平均のときと違い)ばらばらの単独グループにせず「その他」にまとめ、
   // 有酸素は常に一番最後に表示する。
-  const SELECT_GROUP_ORDER = ["chest", "back", "shoulder", "arm", "leg", "other", "cardio"];
-  const SELECT_GROUP_LABELS = { chest: "胸", back: "背中", shoulder: "肩", arm: "腕", leg: "脚", other: "その他", cardio: "有酸素" };
+  const SELECT_GROUP_ORDER = ["chest", "back", "shoulder", "arm", "leg", "core", "other", "cardio"];
+  const SELECT_GROUP_LABELS = { chest: "胸", back: "背中", shoulder: "肩", arm: "腕", leg: "脚", core: "体幹", other: "その他", cardio: "有酸素" };
 
   // 「スミス〜」種目を、同じグループ内にある素の種目(例: ベンチプレス)の
   // 直後に並べ替える(マシン違いだけの種目を選ぶときに隣で見比べられるように)。
@@ -363,11 +363,14 @@
 
   // 有酸素の種目を選んだときは、フォームのラベルを「重量・回数」から
   // 「強度・時間」に切り替える(バイクの負荷やランの時間などを入れやすくするため)。
+  // プランクなど静止時間で行う種目は、回数の代わりに保持時間(秒)を入力する。
   // 保存する項目自体はweight/repsのまま(グラフ・同期の仕組みを変えないため)。
   function updateWeightRepsLabels() {
-    const isCardio = MuscleSync.isCardioExercise(exerciseInput.value);
+    const name = exerciseInput.value;
+    const isCardio = MuscleSync.isCardioExercise(name);
+    const isHold = MuscleSync.isHoldExercise(name);
     weightLabel.textContent = isCardio ? "強度" : "重量 (kg)";
-    repsLabel.textContent = isCardio ? "時間 (分)" : "回数";
+    repsLabel.textContent = isCardio ? "時間 (分)" : isHold ? "時間 (秒)" : "回数";
     weightInput.step = isCardio ? "0.1" : "0.5";
   }
   exerciseInput.addEventListener("change", updateWeightRepsLabels);
@@ -747,8 +750,20 @@
     }
   }
 
+  // ボリューム = 重量×回数×セット。プランクなど静止時間で行う種目は重量0の
+  // ことが多く、その場合そのまま掛けるとボリュームが常に0になってしまうため、
+  // 保持時間(秒)×セットをボリュームとして扱う。
+  function recordVolume(r) {
+    if (MuscleSync.isHoldExercise(r.exercise)) return r.reps * r.sets;
+    return r.weight * r.reps * r.sets;
+  }
+
   function setLabel(r) {
     const isCardio = MuscleSync.isCardioExercise(r.exercise);
+    if (MuscleSync.isHoldExercise(r.exercise)) {
+      const weightPart = r.weight > 0 ? `(+${r.weight}kg)` : "";
+      return `${r.reps}秒${weightPart}${r.sets > 1 ? `×${r.sets}set` : ""}`;
+    }
     const main = isCardio ? `強度${r.weight}` : `${r.weight}kg`;
     const sub = isCardio ? `${r.reps}分` : `${r.reps}回`;
     return `${main}×${sub}${r.sets > 1 ? `×${r.sets}set` : ""}`;
@@ -756,7 +771,7 @@
 
   // 1日分の記録を day-card の HTML に組み立てる(本日の記録欄・記録一覧の両方で使う共通処理)。
   function buildDayCardHtml(date, dayRecords, open) {
-    const dayVolume = dayRecords.reduce((sum, r) => sum + r.weight * r.reps * r.sets, 0);
+    const dayVolume = dayRecords.reduce((sum, r) => sum + recordVolume(r), 0);
 
     const byExercise = new Map();
     dayRecords.forEach((r) => {
@@ -778,7 +793,7 @@
         `
           )
           .join("");
-        const exerciseVolume = recs.reduce((sum, r) => sum + r.weight * r.reps * r.sets, 0);
+        const exerciseVolume = recs.reduce((sum, r) => sum + recordVolume(r), 0);
         const memoRecord = recs.find((r) => r.memo);
 
         return `
@@ -888,7 +903,7 @@
         for (let i = 0; i < r.sets; i++) {
           entry.sets.push({ weight: r.weight, reps: r.reps });
         }
-        entry.volume += r.weight * r.reps * r.sets;
+        entry.volume += recordVolume(r);
         entry.segments.push(setLabel(r));
       });
     return Array.from(byDate.values())
@@ -907,7 +922,7 @@
         if (!byDate.has(r.date)) {
           byDate.set(r.date, { date: r.date, volume: 0 });
         }
-        byDate.get(r.date).volume += r.weight * r.reps * r.sets;
+        byDate.get(r.date).volume += recordVolume(r);
       });
     return Array.from(byDate.values())
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -933,8 +948,10 @@
   // 種目ごとの自己ベスト(全期間での最大重量)。期間セレクタでの絞り込みに関わらず、
   // 常に全記録から計算する(表示範囲を絞ったときにベストが消えてしまわないように)。
   function computePR(exercise) {
-    const weights = records.filter((r) => r.exercise === exercise).map((r) => r.weight);
-    return weights.length ? Math.max(...weights) : null;
+    const matches = records.filter((r) => r.exercise === exercise);
+    const field = MuscleSync.isHoldExercise(exercise) ? "reps" : "weight";
+    const values = matches.map((r) => r[field]);
+    return values.length ? Math.max(...values) : null;
   }
 
   function renderChart() {
@@ -961,20 +978,34 @@
 
     // 有酸素種目は「重量・回数」ではなく「強度・時間」で記録するため(フォームの
     // ラベル切り替えと同じ判定)、グラフ側のラベル・軸の単位もkg表記にしない。
+    // プランクなど静止時間で行う種目は、回数の代わりに保持時間(秒)を基準にする。
     const isCardio = MuscleSync.isCardioExercise(exercise);
+    const isHold = MuscleSync.isHoldExercise(exercise);
     chartPanelHint.textContent = isCardio
       ? "縦位置が強度、丸の中の数字が時間(分)。同じ日の複数セットは左から順に表示"
+      : isHold
+      ? "縦位置が重量、丸の中の数字が保持時間(秒)。同じ日の複数セットは左から順に表示"
       : "縦位置が重量、丸の中の数字が回数。同じ日の複数セットは左から順に表示";
-    chartWeightRepsLabel.textContent = isCardio ? "強度 ・ 時間(丸の中の数字・分)" : "重量(kg) ・ 回数(丸の中の数字)";
-    chartVolumeLabel.textContent = isCardio ? "ボリューム (強度×時間×セット)" : "ボリューム (重量×回数×セット)";
+    chartWeightRepsLabel.textContent = isCardio
+      ? "強度 ・ 時間(丸の中の数字・分)"
+      : isHold
+      ? "重量(kg) ・ 保持時間(丸の中の数字・秒)"
+      : "重量(kg) ・ 回数(丸の中の数字)";
+    chartVolumeLabel.textContent = isCardio
+      ? "ボリューム (強度×時間×セット)"
+      : isHold
+      ? "ボリューム (保持時間×セット)"
+      : "ボリューム (重量×回数×セット)";
 
     const pr = computePR(exercise);
     chartPrBadge.hidden = pr === null;
-    if (pr !== null) chartPrBadge.textContent = isCardio ? `自己ベスト強度 ${pr}` : `自己ベスト ${pr}kg`;
+    if (pr !== null) {
+      chartPrBadge.textContent = isCardio ? `自己ベスト強度 ${pr}` : isHold ? `自己ベスト保持時間 ${pr}秒` : `自己ベスト ${pr}kg`;
+    }
 
     renderWeightRepsPanel(chartWeightRepsSvg, visiblePoints, 130, pr, isCardio);
-    renderVolumePanel(chartVolumeSvg, visiblePoints, 130, isCardio);
-    renderVolumeAvgPanel(chartVolumeAvgSvg, categoryPoints, 130, cutoff, category.key === "cardio");
+    renderVolumePanel(chartVolumeSvg, visiblePoints, 130, isCardio || isHold);
+    renderVolumeAvgPanel(chartVolumeAvgSvg, categoryPoints, 130, cutoff, category.key === "cardio" || category.key === "core");
   }
 
   // データ点をプロット幅いっぱい(0〜plotW)に配置すると、点数が少ない時に
@@ -1346,7 +1377,7 @@
       if (r.date < cutoff) return;
       const found = MuscleSync.categoryForName(r.exercise, categories);
       const key = found ? found.key : "other";
-      totals.set(key, (totals.get(key) || 0) + r.weight * r.reps * r.sets);
+      totals.set(key, (totals.get(key) || 0) + recordVolume(r));
     });
     return SELECT_GROUP_ORDER.map((key) => ({ key, label: SELECT_GROUP_LABELS[key], volume: totals.get(key) || 0 }));
   }
@@ -1394,9 +1425,11 @@
     if (!s) return;
 
     const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
+    const isHold = MuscleSync.isHoldExercise(chartExercise.value);
+    const setText = isCardio ? `強度${s.weight} × ${s.reps}分` : isHold ? `${s.reps}秒` : `${s.weight}kg × ${s.reps}回`;
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">${isCardio ? `強度${s.weight} × ${s.reps}分` : `${s.weight}kg × ${s.reps}回`}（${setIndex + 1}/${p.totalSets}セット目）</div>
+      <div class="tooltip-row">${setText}（${setIndex + 1}/${p.totalSets}セット目）</div>
       <div class="tooltip-detail">この日: ${escapeHtml(p.segments.join(", "))}</div>
     `;
   }
@@ -1408,9 +1441,10 @@
     if (!p) return;
 
     const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
+    const isHold = MuscleSync.isHoldExercise(chartExercise.value);
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">ボリューム: ${Math.round(p.volume)}${isCardio ? "" : "kg"}／${p.totalSets}セット</div>
+      <div class="tooltip-row">ボリューム: ${Math.round(p.volume)}${isCardio || isHold ? "" : "kg"}／${p.totalSets}セット</div>
       <div class="tooltip-detail">${escapeHtml(p.segments.join(", "))}</div>
     `;
   }
@@ -1424,9 +1458,10 @@
     if (!p) return;
 
     const isCardio = MuscleSync.isCardioExercise(chartExercise.value);
+    const isHold = MuscleSync.isHoldExercise(chartExercise.value);
     chartDetail.innerHTML = `
       <div class="tooltip-date">${formatDate(p.date)}</div>
-      <div class="tooltip-row">14日移動平均: ${Math.round(p.avg)}${isCardio ? "" : "kg"}</div>
+      <div class="tooltip-row">14日移動平均: ${Math.round(p.avg)}${isCardio || isHold ? "" : "kg"}</div>
       <div class="tooltip-detail">直近${p.windowCount}回の記録の平均</div>
     `;
   }
